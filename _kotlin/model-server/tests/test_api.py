@@ -132,6 +132,7 @@ def test_chunk_contract_exposes_prepared_embedding_text(
 
 def test_access_log_disabled_by_default() -> None:
     import logging
+
     from app.config import Settings
     from app.main import configure_logging
 
@@ -149,6 +150,7 @@ def test_access_log_disabled_by_default() -> None:
 
 def test_access_log_healthcheck_filter() -> None:
     import logging
+
     from app.config import Settings
     from app.main import HealthCheckFilter, configure_logging
 
@@ -168,20 +170,40 @@ def test_access_log_healthcheck_filter() -> None:
 
     h_filter = next(f for f in logger.filters if isinstance(f, HealthCheckFilter))
     record_health = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
-        '127.0.0.1 - "GET /actuator/health/readiness HTTP/1.1" 200', (), None
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '127.0.0.1 - "GET /actuator/health/readiness HTTP/1.1" 200',
+        (),
+        None,
     )
     record_api_health = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
-        '127.0.0.1 - "GET /api/health HTTP/1.1" 200', (), None
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '127.0.0.1 - "GET /api/health HTTP/1.1" 200',
+        (),
+        None,
     )
     record_metrics = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
-        '127.0.0.1 - "GET /metrics HTTP/1.1" 200', (), None
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '127.0.0.1 - "GET /metrics HTTP/1.1" 200',
+        (),
+        None,
     )
     record_embed = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
-        '127.0.0.1 - "POST /encoder/bi-encoder-embed HTTP/1.1" 200', (), None
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
+        '127.0.0.1 - "POST /encoder/bi-encoder-embed HTTP/1.1" 200',
+        (),
+        None,
     )
 
     assert h_filter.filter(record_health) is False
@@ -191,13 +213,19 @@ def test_access_log_healthcheck_filter() -> None:
 
     # Check record.args matching and that query params containing health paths are not dropped
     record_with_args = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
         '%s - "%s %s HTTP/%s" %d',
         ("127.0.0.1", "GET", "/actuator/health/liveness", "1.1", 200),
         None,
     )
     record_with_query = logging.LogRecord(
-        "uvicorn.access", logging.INFO, "", 0,
+        "uvicorn.access",
+        logging.INFO,
+        "",
+        0,
         '%s - "%s %s HTTP/%s" %d',
         ("127.0.0.1", "POST", "/search?query=/metrics", "1.1", 200),
         None,
@@ -217,4 +245,3 @@ def test_access_log_healthcheck_filter() -> None:
     )
     configure_logging(healthcheck_allowed_settings)
     assert not any(isinstance(f, HealthCheckFilter) for f in logger.filters)
-

@@ -44,6 +44,7 @@ class IngestionProcessor(
     private val claims: JobClaimService,
     private val externalWrites: PairExternalWriteFence,
     private val indexSettings: IndexSettingsService,
+    private val reindexCoordinator: org.springframework.beans.factory.ObjectProvider<com.onyx.kotlin.indexing.ReindexCoordinator>,
 ) {
     private val log = LoggerFactory.getLogger(IngestionProcessor::class.java)
 
@@ -126,6 +127,7 @@ class IngestionProcessor(
                 val newDocumentIds = enumeration.registerDocuments(attemptId, batch.documents.map(SourceDocument::id))
                 val processedInBatch = mutableSetOf<String>()
                 batch.documents.forEach { document ->
+                    stopIfStopped(claim)
                     if (document.id !in newDocumentIds || !processedInBatch.add(document.id)) return@forEach
                     if (attempt.pruneOnly) return@forEach
                     if (document.title.isBlank() && document.content.isBlank()) {
@@ -274,6 +276,7 @@ class IngestionProcessor(
         } catch (_: ConnectorPausedException) {
             log.info("Ingestion cancelled for attemptId={}, pairId={}: connector paused", claim.attemptId, claim.pairId)
             claims.cancel(claim)
+            runCatching { reindexCoordinator.getIfAvailable()?.advance() }
         } catch (_: StaleIngestionClaimException) {
             log.warn("Ingestion aborted for attemptId={}, pairId={}: claim became stale", claim.attemptId, claim.pairId)
             return

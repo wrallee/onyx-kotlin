@@ -43,5 +43,7 @@ class Settings:
             ),
             torch_threads=max(1, int(os.getenv("TORCH_NUM_THREADS", "4"))),
             access_log=_boolean("MODEL_SERVER_ACCESS_LOG", False),
-            access_log_healthchecks=_boolean("MODEL_SERVER_ACCESS_LOG_HEALTHCHECKS", False),
+            access_log_healthchecks=_boolean(
+                "MODEL_SERVER_ACCESS_LOG_HEALTHCHECKS", False
+            ),
         )
